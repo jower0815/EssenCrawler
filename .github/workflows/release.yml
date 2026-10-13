@@ -26,7 +26,7 @@ jobs:
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
 
       - name: Publish
-        run: dotnet publish EssenCrawler.csproj -c Release -r win-x64 --self-contained false -p:Version=${{ steps.version.outputs.version }} -o publish_output
+        run: dotnet publish EssenCrawler.csproj -c Release -r win-x64 --self-contained true -p:Version=${{ steps.version.outputs.version }} -o publish_output
 
       - name: Zip artifact
         shell: pwsh
