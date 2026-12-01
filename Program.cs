@@ -6,6 +6,18 @@ using System.IO;
 using System.Windows.Markup;
 using Microsoft.Extensions.Configuration;
 
+// Startparameter "debug": Konsole bleibt am Ende (auch bei Fehlern) offen
+var debug = args.Any(a => string.Equals(a.TrimStart('-', '/'), "debug", StringComparison.OrdinalIgnoreCase));
+
+try
+{
+if (debug)
+{
+    Console.WriteLine("DEBUG-Modus aktiv.");
+    Console.WriteLine($"Arbeitsverzeichnis: {Directory.GetCurrentDirectory()}");
+    Console.WriteLine($"BaseDirectory:      {AppContext.BaseDirectory}");
+}
+
 if (await SelfUpdater.CheckAndUpdateAsync(args))
 {
     return;
@@ -140,3 +152,21 @@ var AllergeneSource = Path.Combine(AppContext.BaseDirectory, "output", "Allergen
 var AllergenePath = Path.Combine(destPath,$"Allergene.pdf");
 File.Copy(AllergeneSource,AllergenePath,overwrite: true);
 Console.WriteLine($"Script : {AllergenePath}");
+}
+catch (Exception ex)
+{
+    Console.ForegroundColor = ConsoleColor.Red;
+    Console.WriteLine("UNBEHANDELTER FEHLER:");
+    Console.WriteLine(ex.ToString());
+    Console.ResetColor();
+    Environment.ExitCode = 1;
+}
+finally
+{
+    if (debug)
+    {
+        Console.WriteLine();
+        Console.WriteLine("DEBUG: Drücken Sie Enter um das Fenster zu schließen.");
+        Console.ReadLine();
+    }
+}
